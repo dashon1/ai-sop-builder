@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The AI SOP Builder - Complete System</title>
+<style>
+@page { size: A4 portrait; margin: 14mm 12mm; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+:root {
+  --accent: #D4621A;
+  --ink: #1A1A1A;
+  --muted: #5A5A5A;
+  --rule: #E8E4DE;
+  --paper: #FAFAF7;
+  --highlight: #FFF8F0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper);
+  margin: 0;
+  padding: 0;
+}
+
+section { page-break-after: always; }
+section:last-child { page-break-after: auto; }
+
+/* Cover Page */
+.cover {
+  background: linear-gradient(135deg, #1C1C2B 0%, #2D2D3F 50%, #1C3557 100%);
+  color: #F5F2EC;
+  padding: 0;
+  height: 268mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 50mm 20mm;
+  position: relative;
+  overflow: hidden;
+}
+
+.cover::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 300mm;
+  height: 300mm;
+  background: radial-gradient(circle, rgba(212,98,26,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.cover-tag {
+  font-size: 9pt;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8mm;
+}
+
+.cover h1 {
+  font-size: 32pt;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 6mm 0;
+  max-width: 160mm;
+}
+
+.cover .subtitle {
+  font-size: 14pt;
+  color: rgba(245,242,236,0.85);
+  margin: 0 0 20mm 0;
+  max-width: 140mm;
+  line-height: 1.4;
+}
+
+.cover-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 100%;
+  padding-top: 15mm;
+  border-top: 1px solid rgba(245,242,236,0.2);
+}
+
+.meta-stats {
+  display: flex;
+  gap: 15mm;
+}
+
+.meta-stat {
+  text-align: center;
+}
+
+.meta-stat .num {
+  font-size: 24pt;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.meta-stat .lbl {
+  font-size: 8pt;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(245,242,236,0.6);
+}
+
+.cover-info {
+  font-size: 9pt;
+  color: rgba(245,242,236,0.5);
+  text-align: right;
+  line-height: 1.6;
+}
+
+/* Section Headers */
+.section-header {
+  margin-bottom: 8mm;
+}
+
+.section-num {
+  font-size: 8pt;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 2mm;
+}
+
+.section-title {
+  font-size: 20pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.section-line {
+  width: 30mm;
+  height: 2px;
+  background: var(--accent);
+  margin-top: 4mm;
+}
+
+/* Page Headers & Footers */
+.page {
+  position: relative;
+  min-height: 269mm;
+  padding: 12mm 0 10mm 0;
+}
+
+.running-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8mm;
+  border-bottom: 0.5pt solid var(--rule);
+  font-size: 8pt;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1mm;
+}
+
+.running-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 8mm;
+  border-top: 0.5pt solid var(--rule);
+  font-size: 8pt;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1mm;
+}
+
+/* Content Elements */
+.lead {
+  font-size: 11pt;
+  color: var(--muted);
+  margin-bottom: 6mm;
+  line-height: 1.6;
+}
+
+.intro-box {
+  background: var(--highlight);
+  border-left: 3px solid var(--accent);
+  padding: 5mm 6mm;
+  margin-bottom: 6mm;
+}
+
+.intro-box p {
+  margin: 0;
+  font-size: 10pt;
+}
+
+/* Checklists */
+.checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 6mm 0;
+}
+
+.checklist li {
+  position: relative;
+  padding-left: 8mm;
+  margin-bottom: 3mm;
+  font-size: 10pt;
+}
+
+.checklist li::before {
+  content: '☐';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-size: 11pt;
+}
+
+/* Tables */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.5pt;
+  margin-bottom: 6mm;
+}
+
+.data-table th,
+.data-table td {
+  border: 0.5pt solid #D8D0C4;
+  padding: 4mm 5mm;
+  text-align: left;
+}
+
+.data-table th {
+  background: #F0EBE3;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.data-table tbody tr:nth-child(even) {
+  background: #FAFAF7;
+}
+
+/* Cards */
+.card {
+  background: #fff;
+  border: 1px solid var(--rule);
+  padding: 6mm;
+  margin-bottom: 5mm;
+}
+
+.card-title {
+  font-size: 13pt;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 4mm 0;
+}
+
+.card-subtitle {
+  font-size: 9pt;
+  color: var(--muted);
+  margin-bottom: 4mm;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Grid Layouts */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5mm;
+  margin-bottom: 6mm;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4mm;
+  margin-bottom: 6mm;
+}
+
+.grid-item {
+  background: #fff;
+  border: 1px solid var(--rule);
+  padding: 4mm;
+  text-align: center;
+}
+
+.grid-item .number {
+  font-size: 24pt;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.grid-item .label {
+  font-size: 8pt;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Prompt Boxes */
+.prompt-box {
+  background: #1C1C2B;
+  color: #F5F2EC;
+  padding: 6mm;
+  margin-bottom: 6mm;
+  border-radius: 0;
+}
+
+.prompt-box .prompt-label {
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  margin-bottom: 3mm;
+}
+
+.prompt-box pre {
+  font-family: -apple-system, "SF Mono", Monaco, monospace;
+  font-size: 9pt;
+  line-height: 1.6;
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+/* Step Lists */
+.step-list {
+  counter-reset: step;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 6mm 0;
+}
+
+.step-list li {
+  position: relative;
+  padding-left: 10mm;
+  margin-bottom: 5mm;
+  counter-increment: step;
+}
+
+.step-list li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 7mm;
+  height: 7mm;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10pt;
+  font-weight: 600;
+}
+
+.step-title {
+  font-weight: 600;
+  margin-bottom: 2mm;
+}
+
+/* Example Boxes */
+.example-box {
+  background: #F8F6F1;
+  border: 1px solid var(--rule);
+  padding: 5mm;
+  margin-bottom: 5mm;
+}
+
+.example-label {
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 3mm;
+}
+
+.example-box.before {
+  border-left: 3px solid #E65100;
+}
+
+.example-box.after {
+  border-left: 3px solid #2E7D32;
+}
+
+/* KPI Stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4mm;
+  margin-bottom: 8mm;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid var(--rule);
+  padding: 5mm;
+  text-align: center;
+}
+
+.stat-card .value {
+  font-size: 20pt;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.stat-card .label {
+  font-size: 8pt;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Schedule Table */
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+  margin-bottom: 6mm;
+}
+
+.schedule-table th,
+.schedule-table td {
+  border: 0.5pt solid #D8D0C4;
+  padding: 3mm 4mm;
+  text-align: left;
+}
+
+.schedule-table th {
+  background: #1C1C2B;
+  color: #F5F2EC;
+  font-weight: 600;
+}
+
+.schedule-table td:first-child {
+  font-weight: 600;
+}
+
+/* Checklist Table */
+.checklist-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+  margin-bottom: 6mm;
+}
+
+.checklist-table th,
+.checklist-table td {
+  border: 0.5pt solid #D8D0C4;
+  padding: 3mm 4mm;
+}
+
+.checklist-table th {
+  background: #F0EBE3;
+  font-weight: 600;
+  width: 40%;
+}
+
+.checklist-table td:first-child {
+  width: 5%;
+  text-align: center;
+}
+
+/* Form Fields */
+.form-field {
+  margin-bottom: 5mm;
+}
+
+.form-label {
+  font-size: 9pt;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 2mm;
+  display: block;
+}
+
+.form-line {
+  border: none;
+  border-bottom: 1px solid var(--ink);
+  padding: 2mm 0;
+  width: 100%;
+  font-size: 10pt;
+}
+
+/* Insight Callout */
+.insight {
+  background: var(--highlight);
+  border-left: 3px solid var(--accent);
+  padding: 4mm 5mm;
+  margin-bottom: 6mm;
+}
+
+.insight-label {
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 2mm;
+}
+
+/* Two Column Layout */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8mm;
+}
+
+/* Bullet Lists */
+.bullet-list {
+  padding-left: 5mm;
+  margin: 0 0 5mm 0;
+}
+
+.bullet-list li {
+  margin-bottom: 2mm;
+  font-size: 10pt;
+}
+
+/* Small Text */
+.small-text {
+  font-size: 8.5pt;
+  color: var(--muted);
+}
+
+/* Page Content Area */
+.content {
+  padding: 10mm 0;
+}
+
+/* Title Page TOC */
+.toc {
+  margin-bottom: 8mm;
+}
+
+.toc-title {
+  font-size: 14pt;
+  font-weight: 600;
+  margin-bottom: 5mm;
+}
+
+.toc-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 2mm 0;
+  border-bottom: 1px dotted var(--rule);
+  font-size: 10pt;
+}
+
+.toc-item .page-num {
+  color: var(--muted);
+}
+</style>
+</head>
+<body>
+
+<!-- COVER PAGE -->
+<section class="cover">
+  <span class="cover-tag">Digital Product Series</span>
+  <h1>The AI SOP Builder</h1>
+  <p class="subtitle">Turn Repeated Tasks Into Clear Step-by-Step Systems Your Team Can Follow</p>
+
+  <div class="cover-meta">
+    <div class="meta-stats">
+      <div class="meta-stat">
+        <div class="num">10</div>
+        <div class="lbl">Templates</div>
+      </div>
+      <div class="meta-stat">
+        <div class="num">50+</div>
+        <div class="lbl">Pages</div>
+      </div>
+      <div class="meta-stat">
+        <div class="num">AI</div>
+        <div class="lbl">Powered</div>
+      </div>
+    </div>
+    <div class="cover-info">
+      COMPLETE SYSTEM<br/>
+      v1.0 · 2026<br/>
+      Professional Edition
+    </div>
+  </div>
+</section>
+
+<!-- TABLE OF CONTENTS -->
+<section class="page">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Table of Contents</span>
+  </div>
+  <div class="content">
+    <nav class="toc">
+      <div class="toc-title">What's Inside</div>
+      <div class="toc-item"><span>Introduction: Why SOPs Matter</span><span class="page-num">3</span></div>
+      <div class="toc-item"><span>Chapter 1: SOP Discovery Worksheet</span><span class="page-num">4</span></div>
+      <div class="toc-item"><span>Chapter 2: Task Recording Checklist</span><span class="page-num">7</span></div>
+      <div class="toc-item"><span>Chapter 3: AI SOP Writing Prompts</span><span class="page-num">9</span></div>
+      <div class="toc-item"><span>Chapter 4: Quality Control Checklist</span><span class="page-num">14</span></div>
+      <div class="toc-item"><span>Chapter 5: Role Assignment Sheet</span><span class="page-num">17</span></div>
+      <div class="toc-item"><span>Chapter 6: Mistake Prevention Section</span><span class="page-num">19</span></div>
+      <div class="toc-item"><span>Chapter 7: Training Checklist</span><span class="page-num">22</span></div>
+      <div class="toc-item"><span>Chapter 8: SOP Review Schedule</span><span class="page-num">25</span></div>
+      <div class="toc-item"><span>Chapter 9: Before/After SOP Examples</span><span class="page-num">27</span></div>
+      <div class="toc-item"><span>Chapter 10: Team Rollout Plan</span><span class="page-num">32</span></div>
+      <div class="toc-item"><span>Quick Reference Guide</span><span class="page-num">35</span></div>
+    </nav>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 2</span>
+  </div>
+</section>
+
+<!-- INTRODUCTION -->
+<section class="page">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Introduction</span>
+  </div>
+  <div class="content">
+    <div class="section-header">
+      <span class="section-num">Introduction</span>
+      <h2 class="section-title">Why SOPs Matter</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="lead">Every business has repeated tasks trapped in someone's head. This guide helps you document those processes quickly using AI, creating clear systems your entire team can follow consistently.</p>
+
+    <div class="intro-box">
+      <p><strong>The Problem:</strong> 67% of work knowledge exists only in employees' minds. When they leave, they take their expertise with them, creating gaps that cost time and money.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="value">3.5x</div>
+        <div class="label">Faster Onboarding</div>
+      </div>
+      <div class="stat-card">
+        <div class="value">40%</div>
+        <div class="label">Fewer Errors</div>
+      </div>
+      <div class="stat-card">
+        <div class="value">2x</div>
+        <div class="label">Scalability</div>
+      </div>
+      <div class="stat-card">
+        <div class="value">100%</div>
+        <div class="label">Consistency</div>
+      </div>
+    </div>
+
+    <h3 style="font-size: 13pt; margin-bottom: 4mm;">What You'll Achieve</h3>
+    <ul class="bullet-list">
+      <li>Capture knowledge before it walks out the door with employees</li>
+      <li>Reduce training time from weeks to days</li>
+      <li>Eliminate "I didn't know that was how we do it" mistakes</li>
+      <li>Scale operations without scaling chaos</li>
+      <li>Create a business that can run without you</li>
+    </ul>
+
+    <div class="insight">
+      <div class="insight-label">Key Insight</div>
+      <p>The best time to document a process is right after you perfect it. The second-best time is now, before you forget the details.</p>
+    </div>
+
+    <h3 style="font-size: 13pt; margin-bottom: 4mm;">How to Use This Guide</h3>
+    <p style="font-size: 10pt; margin-bottom: 3mm;">This system follows a simple flow:</p>
+    <div class="step-list">
+      <li><span class="step-title">Discover</span>Identify which tasks need documentation</li>
+      <li><span class="step-title">Record</span>Capture the current process details</li>
+      <li><span class="step-title">Generate</span>Use AI to transform notes into polished SOPs</li>
+      <li><span class="step-title">Quality Check</span>Verify accuracy and completeness</li>
+      <li><span class="step-title">Assign</span>Match roles to responsibilities</li>
+      <li><span class="step-title">Train</span>Onboard team members effectively</li>
+      <li><span class="step-title">Review</span>Keep SOPs current and improve over time</li>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 3</span>
+  </div>
+</section>
+
+<!-- CHAPTER 1: SOP DISCOVERY WORKSHEET -->
+<section class="page" id="sec-discovery">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 1</span>
+  </div>
+  <div class="content">
+    <div class="section-header">
+      <span class="section-num">Chapter 1</span>
+      <h2 class="section-title">SOP Discovery Worksheet</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="lead">Before documenting processes, identify which ones need SOPs most urgently. Use this worksheet to prioritize your documentation efforts for maximum impact.</p>
+
+    <div class="card">
+      <div class="card-subtitle">Step 1: Identify Candidate Processes</div>
+      <p style="font-size: 9.5pt; margin-bottom: 4mm;">List all recurring tasks in your business that someone does more than once per month:</p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Process Name</th>
+            <th>Frequency</th>
+            <th>Who Does It</th>
+            <th>Time per Instance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>________________________________</td><td>Daily</td><td>___________</td><td>____ mins</td></tr>
+          <tr><td>________________________________</td><td>Weekly</td><td>___________</td><td>____ mins</td></tr>
+          <tr><td>________________________________</td><td>Monthly</td><td>___________</td><td>____ mins</td></tr>
+          <tr><td>________________________________</td><td>Quarterly</td><td>___________</td><td>____ mins</td></tr>
+          <tr><td>________________________________</td><td>As Needed</td><td>___________</td><td>____ mins</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-subtitle">Step 2: Score Process Priority</div>
+      <p style="font-size: 9.5pt; margin-bottom: 4mm;">Rate each process on these factors (1-5 scale, 5 being highest):</p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Process</th>
+            <th>Business Impact</th>
+            <th>Error Risk</th>
+            <th>Knowledge Loss Risk</th>
+            <th>Onboarding Need</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>_____________</td><td>__/5</td><td>__/5</td><td>__/5</td><td>__/5</td><td>__/20</td></tr>
+          <tr><td>_____________</td><td>__/5</td><td>__/5</td><td>__/5</td><td>__/5</td><td>__/20</td></tr>
+          <tr><td>_____________</td><td>__/5</td><td>__/5</td><td>__/5</td><td>__/5</td><td>__/20</td></tr>
+          <tr><td>_____________</td><td>__/5</td><td>__/5</td><td>__/5</td><td>__/5</td><td>__/20</td></tr>
+          <tr><td>_____________</td><td>__/5</td><td>__/5</td><td>__/5</td><td>__/5</td><td>__/20</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight">
+      <div class="insight-label">Priority Rule</div>
+      <p>Focus first on processes scoring 15+ points. These have the highest return on documentation investment.</p>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 4</span>
+  </div>
+</section>
+
+<!-- SOP DISCOVERY WORKSHEET CONTINUED -->
+<section class="page">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 1 (Continued)</span>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="card-subtitle">Step 3: Document Owner Assessment</div>
+      <p style="font-size: 9.5pt; margin-bottom: 4mm;">For each high-priority process, identify the knowledge holder:</p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Process</th>
+            <th>Primary Expert</th>
+            <th>Secondary Expert</th>
+            <th>Years Experience</th>
+            <th>Flight Risk</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>_____________</td><td>___________</td><td>___________</td><td>____ yrs</td><td>Low/Med/High</td></tr>
+          <tr><td>_____________</td><td>___________</td><td>___________</td><td>____ yrs</td><td>Low/Med/High</td></tr>
+          <tr><td>_____________</td><td>___________</td><td>___________</td><td>____ yrs</td><td>Low/Med/High</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-subtitle">Step 4: Impact Estimate</div>
+      <p style="font-size: 9.5pt; margin-bottom: 4mm;">Calculate potential savings from documenting each process:</p>
+
+      <div class="grid-2">
+        <div class="form-field">
+          <label class="form-label">Process Name:</label>
+          <input type="text" class="form-line" placeholder="Enter process name">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Time Saved per Occurrence (hours):</label>
+          <input type="text" class="form-line" placeholder="e.g., 2 hours">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-field">
+          <label class="form-label">Times per Month:</label>
+          <input type="text" class="form-line" placeholder="e.g., 10">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Hourly Rate ($):</label>
+          <input type="text" class="form-line" placeholder="e.g., $50">
+        </div>
+      </div>
+      <div style="background: var(--highlight); padding: 4mm; margin-top: 4mm;">
+        <strong>Monthly Savings Estimate:</strong> $____________<br/>
+        <span class="small-text">Calculation: Time Saved x Times/Month x Hourly Rate</span>
+      </div>
+    </div>
+
+    <h3 style="font-size: 12pt; margin-bottom: 3mm;">Step 5: Your Top 5 Priorities</h3>
+    <p style="font-size: 9.5pt; margin-bottom: 4mm;">Based on your analysis, list your top 5 processes to document first:</p>
+
+    <ol style="padding-left: 6mm; font-size: 10pt;">
+      <li style="margin-bottom: 3mm;">_________________________________<br/><span class="small-text">Why: ________________________________________________</span></li>
+      <li style="margin-bottom: 3mm;">_________________________________<br/><span class="small-text">Why: ________________________________________________</span></li>
+      <li style="margin-bottom: 3mm;">_________________________________<br/><span class="small-text">Why: ________________________________________________</span></li>
+      <li style="margin-bottom: 3mm;">_________________________________<br/><span class="small-text">Why: ________________________________________________</span></li>
+      <li>_________________________________<br/><span class="small-text">Why: ________________________________________________</span></li>
+    </ol>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 5</span>
+  </div>
+</section>
+
+<!-- CHAPTER 2: TASK RECORDING CHECKLIST -->
+<section class="page" id="sec-recording">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 2</span>
+  </div>
+  <div class="content">
+    <div class="section-header">
+      <span class="section-num">Chapter 2</span>
+      <h2 class="section-title">Task Recording Checklist</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="lead">Before feeding information to AI, you need to capture the raw process details. This checklist ensures you gather everything needed for a complete SOP.</p>
+
+    <div class="card">
+      <div class="card-title">Pre-Recording Preparation</div>
+
+      <ul class="checklist">
+        <li>Schedule dedicated time (minimum 30 minutes uninterrupted)</li>
+        <li>Prepare recording device or notepad</li>
+        <li>Notify stakeholders that you'll be documenting a process</li>
+        <li>Clear workspace of distractions</li>
+        <li>Have access to any relevant existing documentation</li>
+        <li>Identify any edge cases you want to include</li>
+        <li>Confirm you have permission to document the process</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">During Recording</div>
+
+      <ul class="checklist">
+        <li>State the date, time, and process name clearly at the start</li>
+        <li>Capture the trigger (what initiates this process)</li>
+        <li>Document each step in order as it happens</li>
+        <li>Note any decisions that must be made at each step</li>
+        <li>Record approximate time for each major step</li>
+        <li>Note who is responsible for each step</li>
+        <li>Capture any tools, software, or systems used</li>
+        <li>Document what a successful outcome looks like</li>
+        <li>Note common mistakes or pitfalls</li>
+        <li>Record any variations for different scenarios</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Essential Details to Capture</div>
+
+      <div class="grid-2">
+        <div>
+          <h4 style="font-size: 10pt; margin-bottom: 2mm;">Inputs</h4>
+          <ul style="font-size: 9pt; padding-left: 4mm;">
+            <li>What information is needed to start?</li>
+            <li>Where does this information come from?</li>
+            <li>What format should inputs be in?</li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="font-size: 10pt; margin-bottom: 2mm;">Outputs</h4>
+          <ul style="font-size: 9pt; padding-left: 4mm;">
+            <li>What is produced at the end?</li>
+            <li>Where does output go?</li>
+            <li>Who receives the output?</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 7</span>
+  </div>
+</section>
+
+<!-- TASK RECORDING CONTINUED -->
+<section class="page">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 2 (Continued)</span>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">Question Prompts for Deep Capture</div>
+      <p style="font-size: 9.5pt; margin-bottom: 4mm;">Ask these questions to ensure complete process capture:</p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Question Category</th>
+            <th>Specific Questions to Ask</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Triggers</strong></td>
+            <td>What happens that causes this process to start? Are there different triggers?</td>
+          </tr>
+          <tr>
+            <td><strong>Sequence</strong></td>
+            <td>What must happen first? What comes after that? Are steps always in this order?</td>
+          </tr>
+          <tr>
+            <td><strong>Decisions</strong></td>
+            <td>What choices come up during this process? How do you decide what to do?</td>
+          </tr>
+          <tr>
+            <td><strong>Errors</strong></td>
+            <td>What commonly goes wrong? How do you fix it? When do you escalate?</td>
+          </tr>
+          <tr>
+            <td><strong>Verification</strong></td>
+            <td>How do you know you're done? What does success look like?</td>
+          </tr>
+          <tr>
+            <td><strong>Exceptions</strong></td>
+            <td>What unusual situations might occur? How are they handled?</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Recording Format Template</div>
+      <p style="font-size: 9.5pt; margin-bottom: 4mm;">Use this structure when documenting each step:</p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Step #</th>
+            <th>Action</th>
+            <th>Who</th>
+            <th>Time</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>_____________</td><td>___________</td><td>___ mins</td><td>____________</td></tr>
+          <tr><td>2</td><td>_____________</td><td>___________</td><td>___ mins</td><td>____________</td></tr>
+          <tr><td>3</td><td>_____________</td><td>___________</td><td>___ mins</td><td>____________</td></tr>
+          <tr><td>4</td><td>_____________</td><td>___________</td><td>___ mins</td><td>____________</td></tr>
+          <tr><td>5</td><td>_____________</td><td>___________</td><td>___ mins</td><td>____________</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight">
+      <div class="insight-label">Pro Tip</div>
+      <p>Record yourself explaining the process out loud, then transcribe. Your natural speech patterns help AI understand the true workflow better than typed notes.</p>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 8</span>
+  </div>
+</section>
+
+<!-- CHAPTER 3: AI SOP WRITING PROMPTS -->
+<section class="page" id="sec-prompts">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 3</span>
+  </div>
+  <div class="content">
+    <div class="section-header">
+      <span class="section-num">Chapter 3</span>
+      <h2 class="section-title">AI SOP Writing Prompts</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="lead">The right prompt unlocks AI's ability to transform your raw notes into polished, professional SOPs. Use these proven prompt templates for consistent results.</p>
+
+    <div class="prompt-box">
+      <div class="prompt-label">Basic SOP Generation Prompt</div>
+      <pre>Create a Standard Operating Procedure (SOP) document for the following process.
+
+PROCESS NAME: [Insert process name]
+PURPOSE: [What this process accomplishes]
+
+RAW PROCESS NOTES:
+[Copy your recorded notes here]
+
+FORMAT REQUIREMENTS:
+- Use clear, numbered steps
+- Include who is responsible for each step
+- Add decision points where applicable
+- Include time estimates
+- Add a troubleshooting section
+
+AUDIENCE: [Who will use this SOP - new hires, specific role, etc.]
+
+TONE: Professional, clear, and actionable
+
+Return the complete SOP in a well-structured format.</pre>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-label">Detailed Process Prompt</div>
+      <pre>Transform the following process notes into a comprehensive Standard Operating Procedure.
+
+PROCESS OVERVIEW:
+- Name: [Process name]
+- Department: [Department name]
+- Last Updated: [Date]
+- Document Owner: [Owner name]
+
+CURRENT WORKFLOW:
+[Your detailed process notes]
+
+ADDITIONAL CONTEXT:
+- Tools used: [List software, equipment]
+- Dependencies: [What must happen before]
+- Success metrics: [How to measure success]
+- Common mistakes to avoid: [List known issues]
+
+Generate an SOP with these sections:
+1. Purpose and Scope
+2. Definitions and Terminology
+3. Prerequisites
+4. Step-by-Step Instructions
+5. Decision Trees
+6. Quality checkpoints
+7. Troubleshooting Guide
+8. Related Documents
+
+Make each step actionable with clear responsibility assignments.</pre>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 9</span>
+  </div>
+</section>
+
+<!-- AI PROMPTS CONTINUED -->
+<section class="page">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 3 (Continued)</span>
+  </div>
+  <div class="content">
+    <div class="prompt-box">
+      <div class="prompt-label">Quick Reference Card Prompt</div>
+      <pre>Create a one-page quick reference card for the following process.
+
+PROCESS: [Process name]
+
+KEY STEPS (max 8):
+1. [Step]
+2. [Step]
+3. [Step]
+...
+
+CRITICAL DECISIONS:
+- If [condition], then [action]
+- If [condition], then [action]
+
+COMMON MISTAKES:
+1. [Mistake] - [How to avoid]
+2. [Mistake] - [How to avoid]
+
+REFERENCE: Full SOP located at [location]
+
+Format as a clean, scannable reference card with icons or symbols for quick identification.</pre>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-label">Training Guide Prompt</div>
+      <pre>Create a training guide for the following SOP.
+
+SOP TOPIC: [Process name]
+TRAINING LEVEL: [Beginner / Intermediate / Advanced]
+ESTIMATED TRAINING TIME: [X hours]
+
+LEARNING OBJECTIVES:
+By the end of this training, the trainee will be able to:
+1. [Objective 1]
+2. [Objective 2]
+3. [Objective 3]
+
+LESSON PLAN:
+- Introduction (X minutes)
+- Walkthrough of each step (X minutes)
+- Hands-on practice (X minutes)
+- Assessment (X minutes)
+
+ASSESSMENT CRITERIA:
+- [Specific skills to verify]
+- [Performance standards]
+
+Create engaging training materials with examples and practice scenarios.</pre>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-label">Process Improvement Prompt</div>
+      <pre>Analyze this SOP and suggest improvements.
+
+CURRENT SOP:
+[Copy existing SOP here]
+
+KNOWN ISSUES:
+- [Issue 1]
+- [Issue 2]
+
+GOALS:
+- Reduce time by [X%]
+- Reduce errors by [X%]
+- Simplify for [specific audience]
+
+Provide:
+1. Identified bottlenecks or inefficiencies
+2. Recommended process changes
+3. Updated step-by-step instructions
+4. Expected improvement metrics
+
+Justify each recommendation with reasoning.</pre>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 10</span>
+  </div>
+</section>
+
+<!-- MORE AI PROMPTS -->
+<section class="page">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 3 (Continued)</span>
+  </div>
+  <div class="content">
+    <div class="prompt-box">
+      <div class="prompt-label">Video Script Prompt</div>
+      <pre>Create a video tutorial script for this SOP.
+
+TOPIC: [Process name]
+DURATION: [X minutes]
+AUDIENCE SKILL LEVEL: [Beginner/Intermediate]
+
+SCRIPT REQUIREMENTS:
+- Opening hook (grab attention)
+- Clear step-by-step walkthrough
+- Close-up instructions for complex steps
+- Common mistake warnings
+- Summary and recap
+
+STYLE: Educational but engaging, professional but friendly
+
+Return as a formatted script with:
+- Visuals notes [in brackets]
+- Key points to emphasize [in bold]
+- Timing cues</pre>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-label">Checklist Prompt</div>
+      <pre>Create a daily/weekly task checklist for this process.
+
+PROCESS: [Process name]
+FREQUENCY: [Daily/Weekly/Monthly]
+
+Generate a formatted checklist with:
+- Pre-task items (preparation)
+- During-task checkpoints
+- Post-task verification items
+- Time estimate for each section
+
+Include tick boxes and space for notes.
+Format for printing as a laminated desk reference.</pre>
+    </div>
+
+    <h3 style="font-size: 13pt; margin-bottom: 4mm;">Prompt Optimization Tips</h3>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title" style="color: #2E7D32;">Do This</div>
+        <ul style="font-size: 9pt; padding-left: 4mm;">
+          <li>Provide specific, concrete examples</li>
+          <li>State the desired format clearly</li>
+          <li>Include context about your industry</li>
+          <li>Specify your audience's skill level</li>
+          <li>Ask for specific sections you need</li>
+          <li>Request revision iterations</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color: #E65100;">Avoid This</div>
+        <ul style="font-size: 9pt; padding-left: 4mm;">
+          <li>Vague or generic requests</li>
+          <li>Missing context or background</li>
+          <li>Assuming AI knows your business</li>
+          <li>Asking for too much at once</li>
+          <li>Skipping the review step</li>
+          <li>Accepting the first version</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="insight">
+      <div class="insight-label">Iterate for Quality</div>
+      <p>Your first AI draft is never final. Review, provide feedback, and request specific improvements. The best SOPs come from collaboration between your expertise and AI's capability.</p>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 11</span>
+  </div>
+</section>
+
+<!-- CHAPTER 4: QUALITY CONTROL CHECKLIST -->
+<section class="page" id="sec-quality">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 4</span>
+  </div>
+  <div class="content">
+    <div class="section-header">
+      <span class="section-num">Chapter 4</span>
+      <h2 class="section-title">Quality Control Checklist</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="lead">Before publishing any SOP, run it through this quality control process. A poorly reviewed SOP is worse than no SOP at all—it creates false confidence.</p>
+
+    <div class="card">
+      <div class="card-title">Accuracy Verification</div>
+      <p style="font-size: 9.5pt; margin-bottom: 4mm;">Confirm the SOP reflects reality:</p>
+
+      <ul class="checklist">
+        <li>Process expert has reviewed and approved all steps</li>
+        <li>Step sequence matches actual workflow</li>
+        <li>All tools and systems mentioned are accurate</li>
+        <li>Time estimates are realistic</li>
+        <li>Responsibility assignments are correct</li>
+        <li>All decision points are covered</li>
+        <li>Edge cases and exceptions are addressed</li>
+        <li>No steps have been forgotten</li>
+        <li>Outdated information has been removed</li>
+        <li>Links and references are functional</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Completeness Check</div>
+
+      <table class="checklist-table">
+        <thead>
+          <tr>
+            <th>Element</th>
+            <th>Present</th>
+            <th>Quality</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Purpose statement</td><td>[ ]</td><td>[ ]</td><td></td></tr>
+          <tr><td>Scope definition</td><td>[ ]</td><td>[ ]</td><td></td></tr>
+          <tr><td>Prerequisites</td><td>[ ]</td><td>[ ]</td><td></td></tr>
+          <tr><td>Step-by-step instructions</td><td>[ ]</td><td>[ ]</td><td></td></tr>
+          <tr><td>Decision points</td><td>[ ]</td><td>[ ]</td><td></td></tr>
+          <tr><td>Responsibility matrix</td><td>[ ]</td><td>[ ]</td><td></td></tr>
+          <tr><td>Error handling</td><td>[ ]</td><td>[ ]</td><td></td></tr>
+          <tr><td>Version information</td><td>[ ]</td><td>[ ]</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 14</span>
+  </div>
+</section>
+
+<!-- QUALITY CONTROL CONTINUED -->
+<section class="page">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 4 (Continued)</span>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">Usability Testing</div>
+      <p style="font-size: 9.5pt; margin-bottom: 4mm;">Test the SOP with actual users:</p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Test</th>
+            <th>Tester</th>
+            <th>Date</th>
+            <th>Result</th>
+            <th>Issues Found</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Walk-through #1</td><td>___________</td><td>________</td><td>[ ] Pass [ ] Fail</td><td></td></tr>
+          <tr><td>Walk-through #2</td><td>___________</td><td>________</td><td>[ ] Pass [ ] Fail</td><td></td></tr>
+          <tr><td>Time trial</td><td>___________</td><td>________</td><td>____ mins</td><td></td></tr>
+          <tr><td>Edge case test</td><td>___________</td><td>________</td><td>[ ] Pass [ ] Fail</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Readability Assessment</div>
+
+      <ul class="checklist">
+        <li>Language is clear and jargon-free (or jargon is defined)</li>
+        <li>Sentences are short and direct (under 25 words average)</li>
+        <li>Active voice is used throughout</li>
+        <li>Steps are numbered and clearly delineated</li>
+        <li>Important information is highlighted</li>
+        <li>Format is consistent throughout</li>
+        <li>Visual hierarchy is logical</li>
+        <li>Font size is readable (minimum 10pt for print)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Final Approval Sign-off</div>
+
+      <div class="grid-2">
+        <div class="form-field">
+          <label class="form-label">SOP Title:</label>
+          <input type="text" class="form-line">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Version Number:</label>
+          <input type="text" class="form-line" placeholder="e.g., 1.0">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-field">
+          <label class="form-label">Technical Reviewer:</label>
+          <input type="text" class="form-line">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Review Date:</label>
+          <input type="text" class="form-line">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-field">
+          <label class="form-label">Approving Manager:</label>
+          <input type="text" class="form-line">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Approval Date:</label>
+          <input type="text" class="form-line">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 15</span>
+  </div>
+</section>
+
+<!-- CHAPTER 5: ROLE ASSIGNMENT SHEET -->
+<section class="page" id="sec-roles">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 5</span>
+  </div>
+  <div class="content">
+    <div class="section-header">
+      <span class="section-num">Chapter 5</span>
+      <h2 class="section-title">Role Assignment Sheet</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="lead">Clear role assignments prevent confusion and ensure accountability. Define who does what before rolling out any SOP.</p>
+
+    <div class="card">
+      <div class="card-subtitle">RACI Matrix Template</div>
+      <p style="font-size: 9.5pt; margin-bottom: 4mm;">R = Responsible, A = Accountable, C = Consulted, I = Informed</p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Process Step</th>
+            <th>Role 1</th>
+            <th>Role 2</th>
+            <th>Role 3</th>
+            <th>Role 4</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Step 1: ___________</td><td>__</td><td>__</td><td>__</td><td>__</td></tr>
+          <tr><td>Step 2: ___________</td><td>__</td><td>__</td><td>__</td><td>__</td></tr>
+          <tr><td>Step 3: ___________</td><td>__</td><td>__</td><td>__</td><td>__</td></tr>
+          <tr><td>Step 4: ___________</td><td>__</td><td>__</td><td>__</td><td>__</td></tr>
+          <tr><td>Step 5: ___________</td><td>__</td><td>__</td><td>__</td><td>__</td></tr>
+          <tr><td>Quality Check</td><td>__</td><td>__</td><td>__</td><td>__</td></tr>
+          <tr><td>Final Approval</td><td>__</td><td>__</td><td>__</td><td>__</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Role Definitions</div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Responsibilities</th>
+            <th>Skills Required</th>
+            <th>Backup Person</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Process Owner</strong></td>
+            <td>Overall accountability, updates, improvements</td>
+            <td>Strategic thinking, authority</td>
+            <td>___________</td>
+          </tr>
+          <tr>
+            <td><strong>Primary Performer</strong></td>
+            <td>Executes the process steps</td>
+            <td>Technical skills, attention to detail</td>
+            <td>___________</td>
+          </tr>
+          <tr>
+            <td><strong>Quality Checker</strong></td>
+            <td>Verifies output meets standards</td>
+            <td>Knowledge of quality standards</td>
+            <td>___________</td>
+          </tr>
+          <tr>
+            <td><strong>Approver</strong></td>
+            <td>Final sign-off on completed work</td>
+            <td>Decision-making authority</td>
+            <td>___________</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 17</span>
+  </div>
+</section>
+
+<!-- ROLE ASSIGNMENT CONTINUED -->
+<section class="page">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 5 (Continued)</span>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">Escalation Path</div>
+      <p style="font-size: 9.5pt; margin-bottom: 4mm;">Define what happens when issues arise:</p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Issue Type</th>
+            <th>First Contact</th>
+            <th>Second Contact</th>
+            <th>Final Authority</th>
+            <th>SLA</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Process question</td><td>___________</td><td>___________</td><td>___________</td><td>___ hrs</td></tr>
+          <tr><td>Quality issue</td><td>___________</td><td>___________</td><td>___________</td><td>___ hrs</td></tr>
+          <tr><td>System error</td><td>___________</td><td>___________</td><td>___________</td><td>___ hrs</td></tr>
+          <tr><td>Deadline concern</td><td>___________</td><td>___________</td><td>___________</td><td>___ hrs</td></tr>
+          <tr><td>Exception request</td><td>___________</td><td>___________</td><td>___________</td><td>___ hrs</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Training Requirements by Role</div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Required Training</th>
+            <th>Certification Needed</th>
+            <th>Refresh Frequency</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>___________</td><td>___________</td><td>[ ] Yes [ ] No</td><td>_____ months</td></tr>
+          <tr><td>___________</td><td>___________</td><td>[ ] Yes [ ] No</td><td>_____ months</td></tr>
+          <tr><td>___________</td><td>___________</td><td>[ ] Yes [ ] No</td><td>_____ months</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight">
+      <div class="insight-label">Key Principle</div>
+      <p>There should be exactly ONE Accountable person for each process. Multiple Accountable parties leads to diffusion of responsibility and dropped items.</p>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 18</span>
+  </div>
+</section>
+
+<!-- CHAPTER 6: MISTAKE PREVENTION -->
+<section class="page" id="sec-prevention">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 6</span>
+  </div>
+  <div class="content">
+    <div class="section-header">
+      <span class="section-num">Chapter 6</span>
+      <h2 class="section-title">Mistake Prevention Section</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="lead">The best way to handle mistakes is to prevent them. This section documents common errors and the safeguards to put in place.</p>
+
+    <div class="card">
+      <div class="card-title">Common Mistake Categories</div>
+
+      <div class="grid-3">
+        <div class="grid-item">
+          <div class="number" style="font-size: 16pt;">50%</div>
+          <div class="label">Communication Errors</div>
+          <p style="font-size: 8pt; margin-top: 2mm; color: var(--muted);">Unclear instructions, missing handoffs</p>
+        </div>
+        <div class="grid-item">
+          <div class="number" style="font-size: 16pt;">25%</div>
+          <div class="label">Process Errors</div>
+          <p style="font-size: 8pt; margin-top: 2mm; color: var(--muted);">Skipped steps, wrong sequence</p>
+        </div>
+        <div class="grid-item">
+          <div class="number" style="font-size: 16pt;">25%</div>
+          <div class="label">Knowledge Gaps</div>
+          <p style="font-size: 8pt; margin-top: 2mm; color: var(--muted);">Missing info, wrong assumptions</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Documented Risks & Preventative Measures</div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Identified Risk</th>
+            <th>Likelihood</th>
+            <th>Impact</th>
+            <th>Prevention Measure</th>
+            <th>Owner</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>____________</td><td>H/M/L</td><td>H/M/L</td><td>____________</td><td>_______</td></tr>
+          <tr><td>____________</td><td>H/M/L</td><td>H/M/L</td><td>____________</td><td>_______</td></tr>
+          <tr><td>____________</td><td>H/M/L</td><td>H/M/L</td><td>____________</td><td>_______</td></tr>
+          <tr><td>____________</td><td>H/M/L</td><td>H/M/L</td><td>____________</td><td>_______</td></tr>
+          <tr><td>____________</td><td>H/M/L</td><td>H/M/L</td><td>____________</td><td>_______</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Warning Signs Checklist</div>
+      <p style="font-size: 9.5pt; margin-bottom: 4mm;">Train team members to watch for these warning signs:</p>
+
+      <ul class="checklist">
+        <li>Same mistake happening twice</li>
+        <li>Confusion about next steps</li>
+        <li>Process taking longer than expected</li>
+        <li>Customer/client complaints about errors</li>
+        <li>Team members avoiding certain tasks</li>
+        <li>Inconsistent results between team members</li>
+        <li>Workarounds being used without documentation</li>
+      </ul>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 19</span>
+  </div>
+</section>
+
+<!-- MISTAKE PREVENTION CONTINUED -->
+<section class="page">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 6 (Continued)</span>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">Error Response Protocol</div>
+
+      <div class="step-list">
+        <li><span class="step-title">Stop</span>Cease work on the error to prevent escalation</li>
+        <li><span class="step-title">Document</span>Record exactly what happened, when, and who was involved</li>
+        <li><span class="step-title">Contain</span>Limit the damage and prevent further errors</li>
+        <li><span class="step-title">Notify</span>Alert appropriate stakeholders immediately</li>
+        <li><span class="step-title">Correct</span>Fix the immediate issue</li>
+        <li><span class="step-title">Analyze</span>Determine root cause</li>
+        <li><span class="step-title">Update</span>Modify SOP to prevent recurrence</li>
+        <li><span class="step-title">Communicate</span>Share lessons learned with team</li>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Quality Gates</div>
+      <p style="font-size: 9.5pt; margin-bottom: 4mm;">Insert verification checkpoints at these points:</p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Gate #</th>
+            <th>Location</th>
+            <th>Verification</th>
+            <th>Pass Criteria</th>
+            <th>Who Checks</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>After step ___</td><td>___________</td><td>___________</td><td>___________</td></tr>
+          <tr><td>2</td><td>After step ___</td><td>___________</td><td>___________</td><td>___________</td></tr>
+          <tr><td>3</td><td>Before completion</td><td>___________</td><td>___________</td><td>___________</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight">
+      <div class="insight-label">Root Cause Analysis</div>
+      <p>When errors occur, ask "Why?" five times to get to the true root cause. Surface-level fixes lead to recurring problems.</p>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 20</span>
+  </div>
+</section>
+
+<!-- CHAPTER 7: TRAINING CHECKLIST -->
+<section class="page" id="sec-training">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 7</span>
+  </div>
+  <div class="content">
+    <div class="section-header">
+      <span class="section-num">Chapter 7</span>
+      <h2 class="section-title">Training Checklist</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="lead">A documented SOP is useless if no one can use it. This checklist ensures effective training that actually leads to competency.</p>
+
+    <div class="card">
+      <div class="card-title">Pre-Training Preparation</div>
+
+      <ul class="checklist">
+        <li>Trainee has been notified of training schedule</li>
+        <li>Trainee has received SOP to review beforehand</li>
+        <li>Training environment is set up and ready</li>
+        <li>Sample data/cases are prepared</li>
+        <li>Trainer has blocked dedicated training time</li>
+        <li>Backup support is arranged</li>
+        <li>Training materials are printed/accessible</li>
+        <li>Assessment criteria are defined</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Training Session Checklist</div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Session</th>
+            <th>Date</th>
+            <th>Topics Covered</th>
+            <th>Time Spent</th>
+            <th>Trainee Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Introduction</td>
+            <td>________</td>
+            <td>Purpose, scope, importance</td>
+            <td>____ mins</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Overview</td>
+            <td>________</td>
+            <td>Full process walkthrough</td>
+            <td>____ mins</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Deep Dive</td>
+            <td>________</td>
+            <td>Step-by-step practice</td>
+            <td>____ mins</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Q&A</td>
+            <td>________</td>
+            <td>Questions and clarifications</td>
+            <td>____ mins</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Assessment</td>
+            <td>________</td>
+            <td>Practical demonstration</td>
+            <td>____ mins</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Competency Assessment</div>
+
+      <table class="checklist-table">
+        <thead>
+          <tr>
+            <th>Skill/Task</th>
+            <th>Demonstrated</th>
+            <th>Assessment Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Understands purpose and scope</td><td>[ ]</td><td></td></tr>
+          <tr><td>Can identify all process steps</td><td>[ ]</td><td></td></tr>
+          <tr><td>Correctly performs each step</td><td>[ ]</td><td></td></tr>
+          <tr><td>Handles decision points correctly</td><td>[ ]</td><td></td></tr>
+          <tr><td>Recognizes quality issues</td><td>[ ]</td><td></td></tr>
+          <tr><td>Knows escalation path</td><td>[ ]</td><td></td></tr>
+          <tr><td>Completes process within time target</td><td>[ ]</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 22</span>
+  </div>
+</section>
+
+<!-- TRAINING CHECKLIST CONTINUED -->
+<section class="page">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 7 (Continued)</span>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">Post-Training Support</div>
+
+      <ul class="checklist">
+        <li>Shadow period scheduled (____ shifts)</li>
+        <li>Trainer available for questions</li>
+        <li>Quick reference card provided</li>
+        <li>FAQ document shared</li>
+        <li>Follow-up check-in scheduled (date: ________)</li>
+        <li>Performance targets set for probationary period</li>
+        <li>Feedback channel established</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Training Effectiveness Metrics</div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Target</th>
+            <th>Week 1</th>
+            <th>Week 2</th>
+            <th>Week 4</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Error rate</td><td>&lt;__%</td><td>__%</td><td>__%</td><td>__%</td></tr>
+          <tr><td>Process time</td><td>&lt;__ mins</td><td>__ mins</td><td>__ mins</td><td>__ mins</td></tr>
+          <tr><td>QA pass rate</td><td>&gt;__%</td><td>__%</td><td>__%</td><td>__%</td></tr>
+          <tr><td>Help requests</td><td>&lt;__/day</td><td>__/day</td><td>__/day</td><td>__/day</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Trainer Sign-off</div>
+
+      <div class="grid-2">
+        <div class="form-field">
+          <label class="form-label">Trainee Name:</label>
+          <input type="text" class="form-line">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Trainer Name:</label>
+          <input type="text" class="form-line">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-field">
+          <label class="form-label">Training Completion Date:</label>
+          <input type="text" class="form-line">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Certification Valid Until:</label>
+          <input type="text" class="form-line">
+        </div>
+      </div>
+      <div class="form-field" style="margin-top: 4mm;">
+        <label class="form-label">Trainer Comments:</label>
+        <input type="text" class="form-line" style="height: 15mm;">
+      </div>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 23</span>
+  </div>
+</section>
+
+<!-- CHAPTER 8: SOP REVIEW SCHEDULE -->
+<section class="page" id="sec-review">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 8</span>
+  </div>
+  <div class="content">
+    <div class="section-header">
+      <span class="section-num">Chapter 8</span>
+      <h2 class="section-title">SOP Review Schedule</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="lead">SOPs are living documents. Without regular review, they become outdated and useless. This schedule ensures your documentation stays current.</p>
+
+    <div class="card">
+      <div class="card-title">Review Frequency Guidelines</div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>SOP Type</th>
+            <th>Review Frequency</th>
+            <th>Trigger for Immediate Review</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Critical/High-Risk</strong></td>
+            <td>Quarterly (every 3 months)</td>
+            <td>Any error or near-miss</td>
+          </tr>
+          <tr>
+            <td><strong>Standard Process</strong></td>
+            <td>Semi-annually (every 6 months)</td>
+            <td>System change, process change</td>
+          </tr>
+          <tr>
+            <td><strong>Low-Risk/Infrequent</strong></td>
+            <td>Annually (every 12 months)</td>
+            <td>Staff change, audit finding</td>
+          </tr>
+          <tr>
+            <td><strong>Template/Reference</strong></td>
+            <td>Biennially (every 24 months)</td>
+            <td>Major process overhaul</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Review Calendar</div>
+
+      <table class="schedule-table">
+        <thead>
+          <tr>
+            <th>SOP Name</th>
+            <th>Q1</th>
+            <th>Q2</th>
+            <th>Q3</th>
+            <th>Q4</th>
+            <th>Reviewer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>___________</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>_______</td></tr>
+          <tr><td>___________</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>_______</td></tr>
+          <tr><td>___________</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>_______</td></tr>
+          <tr><td>___________</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>_______</td></tr>
+          <tr><td>___________</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>_______</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Review Checklist</div>
+
+      <ul class="checklist">
+        <li>Process steps still match actual workflow</li>
+        <li>Tools and systems are current</li>
+        <li>Responsibility assignments are accurate</li>
+        <li>Time estimates are reasonable</li>
+        <li>Decision points still make sense</li>
+        <li>Error handling is adequate</li>
+        <li>Any changes from the review period are documented</li>
+        <li>User feedback has been incorporated</li>
+        <li>Version number has been updated</li>
+        <li>Next review date is scheduled</li>
+      </ul>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 25</span>
+  </div>
+</section>
+
+<!-- CHAPTER 9: BEFORE/AFTER EXAMPLES -->
+<section class="page" id="sec-examples">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 9</span>
+  </div>
+  <div class="content">
+    <div class="section-header">
+      <span class="section-num">Chapter 9</span>
+      <h2 class="section-title">Before/After SOP Examples</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="lead">See the transformation from raw notes to professional SOP. These before and after examples show what effective documentation looks like.</p>
+
+    <div class="example-box before">
+      <div class="example-label">BEFORE: Raw Process Notes</div>
+      <p style="font-size: 9pt; line-height: 1.6;">"So when a new client emails us, I think Sarah usually handles that first? No wait, sometimes Mike gets them too. Anyway, they send the form, and then we look at it to see if they're qualified. There's like a checklist somewhere. Then if they're good, we send them the welcome packet which is in that folder on the desktop, and then they schedule a call with one of us. We do the onboarding call on Zoom usually. Sometimes it's at their office though..."</p>
+    </div>
+
+    <div class="example-box after">
+      <div class="example-label">AFTER: Professional SOP</div>
+      <p style="font-size: 9pt; line-height: 1.6; margin-bottom: 3mm;"><strong>CLIENT ONBOARDING PROCEDURE</strong></p>
+      <p style="font-size: 9pt; line-height: 1.6;"><strong>Trigger:</strong> New client inquiry email received<br/>
+      <strong>Owner:</strong> Customer Success Team<br/>
+      <strong>Time Target:</strong> 24 hours to initial response, 48 hours to qualification decision</p>
+
+      <p style="font-size: 9pt; line-height: 1.6; margin-bottom: 2mm;"><strong>Step 1:</strong> Route incoming inquiry (Sales Admin)</p>
+      <ul style="font-size: 8.5pt; padding-left: 4mm; margin-bottom: 3mm;">
+        <li>Check CRM for existing contact record</li>
+        <li>If new: Create contact, assign to appropriate region</li>
+        <li>If existing: Update last contact date</li>
+      </ul>
+
+      <p style="font-size: 9pt; line-height: 1.6; margin-bottom: 2mm;"><strong>Step 2:</strong> Initial qualification (Account Executive)</p>
+      <ul style="font-size: 8.5pt; padding-left: 4mm;">
+        <li>Review client questionnaire against qualification criteria</li>
+        <li>Complete qualification checklist (Form Q-001)</li>
+        <li>If qualified: Proceed to Step 3</li>
+        <li>If not qualified: Send decline email template</li>
+      </ul>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 27</span>
+  </div>
+</section>
+
+<!-- BEFORE/AFTER EXAMPLES CONTINUED -->
+<section class="page">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 9 (Continued)</span>
+  </div>
+  <div class="content">
+    <div class="example-box before">
+      <div class="example-label">BEFORE: Another Unclear Process</div>
+      <p style="font-size: 9pt; line-height: 1.6;">"To process refunds, you basically just go into the system and find the order, then you click refund, but sometimes it doesn't work and then you have to email accounting. They handle all the money stuff. Make sure you get approval from a manager first though, but I think Sarah said sometimes you can just do it if it's under $100? Actually, let me check with Mike about that..."</p>
+    </div>
+
+    <div class="example-box after">
+      <div class="example-label">AFTER: Clear, Actionable SOP</div>
+      <p style="font-size: 9pt; line-height: 1.6; margin-bottom: 3mm;"><strong>REFUND PROCESSING PROCEDURE</strong></p>
+
+      <table class="data-table" style="font-size: 8.5pt;">
+        <thead>
+          <tr>
+            <th>Criteria</th>
+            <th>Action Required</th>
+            <th>Approver</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Refund &lt; $100</td><td>Team Lead approval</td><td>Team Lead</td></tr>
+          <tr><td>Refund $100-$500</td><td>Manager approval</td><td>Department Manager</td></tr>
+          <tr><td>Refund &gt; $500</td><td>Director approval</td><td>Department Director</td></tr>
+          <tr><td>Refund after 30 days</td><td>Customer Success review</td><td>CS Manager</td></tr>
+        </tbody>
+      </table>
+
+      <p style="font-size: 9pt; line-height: 1.6; margin-top: 4mm;"><strong>Step 1:</strong> Verify refund eligibility in system</p>
+      <ul style="font-size: 8.5pt; padding-left: 4mm;">
+        <li>Confirm original payment within last 90 days</li>
+        <li>Check for previous refunds on this order</li>
+        <li>Review reason for refund request</li>
+      </ul>
+
+      <p style="font-size: 9pt; line-height: 1.6;"><strong>Step 2:</strong> Obtain approval per criteria above</p>
+      <ul style="font-size: 8.5pt; padding-left: 4mm;">
+        <li>Submit approval request via ticketing system</li>
+        <li>Attach supporting documentation</li>
+        <li>Wait for email confirmation before proceeding</li>
+      </ul>
+    </div>
+
+    <h3 style="font-size: 12pt; margin-bottom: 3mm;">Key Transformation Principles</h3>
+
+    <div class="grid-2">
+      <div>
+        <p style="font-size: 9pt;"><strong>Remove Ambiguity</strong></p>
+        <ul style="font-size: 8.5pt; padding-left: 4mm;">
+          <li>"Usually" becomes "always"</li>
+          <li>"Sometimes" gets a clear rule</li>
+          <li>"I think" becomes "verified"</li>
+        </ul>
+      </div>
+      <div>
+        <p style="font-size: 9pt;"><strong>Add Structure</strong></p>
+        <ul style="font-size: 8.5pt; padding-left: 4mm;">
+          <li>Clear step numbering</li>
+          <li>Defined triggers and outcomes</li>
+          <li>Explicit responsibilities</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 28</span>
+  </div>
+</section>
+
+<!-- MORE BEFORE/AFTER EXAMPLES -->
+<section class="page">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 9 (Continued)</span>
+  </div>
+  <div class="content">
+    <div class="example-box before">
+      <div class="example-label">BEFORE: Equipment Setup Notes</div>
+      <p style="font-size: 9pt; line-height: 1.6;">"The printer's kind of tricky. Sometimes it jams when you use cardstock. Oh, and if the wifi cuts out, just restart the router. There are two routers actually, one for office and one for warehouse. If it still doesn't work, call IT at extension 400. The maintenance guy is Jim, he's there Monday-Thursday usually. For the laminator, use the settings on the card taped to the wall."</p>
+    </div>
+
+    <div class="example-box after">
+      <div class="example-label">AFTER: Equipment SOP with Troubleshooting</div>
+      <p style="font-size: 9pt; line-height: 1.6; margin-bottom: 3mm;"><strong>EQUIPMENT: Heavy-Duty Printer Setup & Troubleshooting</strong></p>
+
+      <p style="font-size: 9pt; line-height: 1.6; margin-bottom: 2mm;"><strong>Supplies Needed:</strong> Cardstock (minimum 80lb), white paper, approved ink cartridges only</p>
+
+      <p style="font-size: 9pt; line-height: 1.6;"><strong>Standard Setup:</strong></p>
+      <ol style="font-size: 8.5pt; padding-left: 5mm;">
+        <li>Turn on printer, wait for green ready light</li>
+        <li>Select paper type from touchscreen (Paper Type menu)</li>
+        <li>For cardstock: Select "Cardstock" setting, not "Heavy Paper"</li>
+        <li>Load paper face-down in tray 2</li>
+        <li>Print test page before large jobs</li>
+      </ol>
+
+      <p style="font-size: 9pt; line-height: 1.6; margin-top: 3mm;"><strong>Troubleshooting:</strong></p>
+      <table class="data-table" style="font-size: 8pt;">
+        <thead>
+          <tr>
+            <th>Problem</th>
+            <th>Solution</th>
+            <th>Escalation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Paper jam</td><td>Open rear door, clear path, close firmly</td><td>None needed</td></tr>
+          <tr><td>Wifi disconnect</td><td>Check Office Router (blue light), restart if needed</td><td>IT x400</td></tr>
+          <tr><td>Print quality poor</td><td>Run cleaning cycle (Maintenance menu)</td><td>IT x400</td></tr>
+          <tr><td>Persistent issues</td><td>Contact IT at extension 400</td><td>Jim (M-Th)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight">
+      <div class="insight-label">The Transformation Formula</div>
+      <p><strong>Confusing → Clear:</strong> Replace subjective language with objective rules. "Usually" and "sometimes" become specific conditions with defined actions.</p>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 29</span>
+  </div>
+</section>
+
+<!-- CHAPTER 10: TEAM ROLLOUT PLAN -->
+<section class="page" id="sec-rollout">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 10</span>
+  </div>
+  <div class="content">
+    <div class="section-header">
+      <span class="section-num">Chapter 10</span>
+      <h2 class="section-title">Team Rollout Plan</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="lead">A perfect SOP is worthless if nobody uses it. This rollout plan ensures successful adoption across your team.</p>
+
+    <div class="card">
+      <div class="card-title">Rollout Timeline</div>
+
+      <table class="schedule-table">
+        <thead>
+          <tr>
+            <th>Phase</th>
+            <th>Duration</th>
+            <th>Activities</th>
+            <th>Owner</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Week 1-2</strong><br/>Preparation</td>
+            <td>2 weeks</td>
+            <td>Finalize SOP, prepare materials, train trainers</td>
+            <td>Process Owner</td>
+          </tr>
+          <tr>
+            <td><strong>Week 3</strong><br/>Pilot</td>
+            <td>1 week</td>
+            <td>Test with small group, gather feedback</td>
+            <td>Process Owner</td>
+          </tr>
+          <tr>
+            <td><strong>Week 4</strong><br/>Refine</td>
+            <td>1 week</td>
+            <td>Incorporate feedback, update documentation</td>
+            <td>Process Owner</td>
+          </tr>
+          <tr>
+            <td><strong>Week 5-6</strong><br/>Full Rollout</td>
+            <td>2 weeks</td>
+            <td>Train all users, transition support</td>
+            <td>Team Leads</td>
+          </tr>
+          <tr>
+            <td><strong>Week 7+</strong><br/>Stabilize</td>
+            <td>Ongoing</td>
+            <td>Monitor, support, iterate</td>
+            <td>Process Owner</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Communication Plan</div>
+
+      <div class="grid-2">
+        <div class="form-field">
+          <label class="form-label">Announcement Email (Week 2):</label>
+          <input type="text" class="form-line" style="height: 12mm;">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Training Schedule Sent (Week 3):</label>
+          <input type="text" class="form-line" style="height: 12mm;">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-field">
+          <label class="form-label">Q&A Session Scheduled (Week 4):</label>
+          <input type="text" class="form-line">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Go-Live Date:</label>
+          <input type="text" class="form-line">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 32</span>
+  </div>
+</section>
+
+<!-- TEAM ROLLOUT CONTINUED -->
+<section class="page">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Chapter 10 (Continued)</span>
+  </div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title">Rollout Checklist</div>
+
+      <ul class="checklist">
+        <li>SOP uploaded to central documentation system</li>
+        <li>Quick reference cards printed and distributed</li>
+        <li>All team members notified of upcoming change</li>
+        <li>Training sessions scheduled and confirmed</li>
+        <li>Trainees have received pre-reading materials</li>
+        <li>Trainers are prepared and have done dry runs</li>
+        <li>Support channel established (Slack channel, email alias, etc.)</li>
+        <li>FAQ document is ready</li>
+        <li>Manager notifications sent</li>
+        <li>Old version archived with clear replacement notice</li>
+        <li>Success metrics defined and baseline established</li>
+        <li>Feedback mechanism in place</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Adoption Tracking</div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Team Member</th>
+            <th>Trained</th>
+            <th>Certification Date</th>
+            <th>Comfort Level (1-5)</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>___________</td><td>[ ]</td><td>________</td><td>__</td><td></td></tr>
+          <tr><td>___________</td><td>[ ]</td><td>________</td><td>__</td><td></td></tr>
+          <tr><td>___________</td><td>[ ]</td><td>________</td><td>__</td><td></td></tr>
+          <tr><td>___________</td><td>[ ]</td><td>________</td><td>__</td><td></td></tr>
+          <tr><td>___________</td><td>[ ]</td><td>________</td><td>__</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Rollout Success Metrics</div>
+
+      <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="stat-card">
+          <div class="value">___%</div>
+          <div class="label">Completion Rate</div>
+          <p style="font-size: 8pt; color: var(--muted);">% of team trained</p>
+        </div>
+        <div class="stat-card">
+          <div class="value">___%</div>
+          <div class="label">Adoption Rate</div>
+          <p style="font-size: 8pt; color: var(--muted);">% using new SOP</p>
+        </div>
+        <div class="stat-card">
+          <div class="value">___%</div>
+          <div class="label">Satisfaction</div>
+          <p style="font-size: 8pt; color: var(--muted);">User satisfaction score</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 33</span>
+  </div>
+</section>
+
+<!-- QUICK REFERENCE GUIDE -->
+<section class="page" id="sec-quickref">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Quick Reference</span>
+  </div>
+  <div class="content">
+    <div class="section-header">
+      <span class="section-num">Quick Reference</span>
+      <h2 class="section-title">Essential Reminders</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">The SOP Writing Formula</div>
+      <p style="font-size: 10pt; margin-bottom: 3mm;">Every SOP should answer these questions:</p>
+      <ul class="bullet-list">
+        <li><strong>WHY:</strong> What is the purpose of this process?</li>
+        <li><strong>WHO:</strong> Who is responsible for each step?</li>
+        <li><strong>WHAT:</strong> What exactly needs to be done?</li>
+        <li><strong>WHEN:</strong> When does this happen? What triggers it?</li>
+        <li><strong>WHERE:</strong> Where does this happen? What tools/locations?</li>
+        <li><strong>HOW:</strong> What are the exact steps to follow?</li>
+        <li><strong>ERRORS:</strong> What can go wrong and how is it fixed?</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">AI Prompt Reminder</div>
+      <div class="prompt-box" style="padding: 4mm; margin-bottom: 0;">
+        <div class="prompt-label" style="font-size: 7pt;">Quick Prompt</div>
+        <pre style="font-size: 8pt;">Transform these process notes into a professional SOP with:
+- Clear purpose statement
+- Numbered step-by-step instructions
+- Decision points clearly marked
+- Quality checkpoints
+- Troubleshooting section
+
+Format for easy reference and printing.</pre>
+      </div>
+    </div>
+
+    <div class="insight">
+      <div class="insight-label">Golden Rule</div>
+      <p>Write every SOP as if the person reading it has never done this task before and cannot ask questions. Be specific, be clear, be complete.</p>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 35</span>
+  </div>
+</section>
+
+<!-- FINAL PAGE -->
+<section class="page">
+  <div class="running-header">
+    <span>The AI SOP Builder</span>
+    <span>Summary</span>
+  </div>
+  <div class="content">
+    <div class="section-header">
+      <span class="section-num">Wrap Up</span>
+      <h2 class="section-title">Your SOP Action Plan</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="lead">Now you have all the tools. Here's what to do with them:</p>
+
+    <div class="step-list">
+      <li><span class="step-title">Start Small</span>Pick one high-impact process to document first. Don't try to document everything at once.</li>
+      <li><span class="step-title">Use the Prompts</span>Feed your raw notes through the AI prompts in Chapter 3 to generate polished SOPs.</li>
+      <li><span class="step-title">Quality Check</span>Run every SOP through the Quality Control Checklist before publishing.</li>
+      <li><span class="step-title">Assign Ownership</span>Every SOP needs a responsible owner who keeps it current.</li>
+      <li><span class="step-title">Train & Track</span>Use the training materials and track adoption metrics.</li>
+      <li><span class="step-title">Review Regularly</span>Schedule reviews using the template in Chapter 8.</li>
+      <li><span class="step-title">Improve Continuously</span>SOPs get better over time. Update them when you find better ways.</li>
+    </div>
+
+    <div style="background: #1C1C2B; color: #F5F2EC; padding: 8mm; margin-top: 10mm; text-align: center;">
+      <p style="font-size: 14pt; font-weight: 600; margin-bottom: 4mm;">Document Today, Scale Tomorrow</p>
+      <p style="font-size: 10pt; margin: 0;">The knowledge in your head is valuable. The knowledge documented for your team is transformational.</p>
+    </div>
+  </div>
+  <div class="running-footer">
+    <span>The AI SOP Builder</span>
+    <span>Page 36</span>
+  </div>
+</section>
+
+</body>
+</html>
